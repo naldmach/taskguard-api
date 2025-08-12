@@ -1,0 +1,41 @@
+version: "3.8"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: taskguard-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: taskguard
+      MYSQL_USER: taskguard_user
+      MYSQL_PASSWORD: taskguard_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - taskguard-network
+
+  taskguard-api:
+    build: .
+    container_name: taskguard-api
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/taskguard?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: taskguard_user
+      SPRING_DATASOURCE_PASSWORD: taskguard_password
+      JWT_SECRET: your-super-secret-jwt-key-here-make-it-very-long-and-secure
+    depends_on:
+      - mysql
+    networks:
+      - taskguard-network
+
+volumes:
+  mysql_data:
+
+networks:
+  taskguard-network:
+    driver: bridge
