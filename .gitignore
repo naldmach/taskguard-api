@@ -98,3 +98,25 @@ application-prod.yml
 # Docker
 .dockerignore
 docker-compose.override.yml
+
+# Testing
+test-results/
+coverage/
+*.coverage
+jacoco.exec
+allure-results/
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
+*~
+
+# Logs
+logs/
+*.log.*
+
+# H2 Database files
+*.h2.db
+*.trace.db
+*.lock.db
